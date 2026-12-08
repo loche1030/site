@@ -39,13 +39,19 @@
     /* 현장관리 웹앱 주소 — 앱스 스크립트 배포 주소가 바뀌면 여기 한 곳만 고치면 됨 */
     const APP_URL = 'https://script.google.com/macros/s/AKfycbw5-V9585CTyiWsPYhZPpT1nNgtuk2ATjXrk52yE0sZPg_ZcMTgyG9GvWKCFslBVVAOlQ/exec';
 
+    // PC(마우스로 쓰는 기기)는 로고 없이, 데이터를 한 번에 받는 빠른 주소(?pc=1)로 엶
+    // 폰은 그대로: 로고 먼저 → 데이터
+    const IS_PC = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (IS_PC) document.getElementById('boot').remove();
+
     const frame = document.getElementById('app');
+    if (IS_PC) frame.classList.add('ready');   // PC: 다 뜰 때까지 숨기지 않고 바로 보여 줌
     // 앱이 다 뜨면 로고를 치우고 앱을 보이게
     frame.addEventListener('load', () => {
       frame.classList.add('ready');
       setTimeout(() => { const b = document.getElementById('boot'); if (b) b.remove(); }, 250);
     });
-    frame.src = APP_URL;
+    frame.src = IS_PC ? APP_URL + '?pc=1' : APP_URL;
 
     // 홈 화면 설치 조건용 서비스워커 (껍데기 파일만 다룸)
     if ('serviceWorker' in navigator) {
